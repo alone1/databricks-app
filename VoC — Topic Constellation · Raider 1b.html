@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<!-- saved from url=(0124)https://auto-recorder-consumer-map.victoriousocean-4dd84b7a.japanwest.azurecontainerapps.io/VoC_Constellation_Raider_1b.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VoC — Topic Constellation · Raider 1b</title>
+<link rel="preconnect" href="https://fonts.googleapis.com/">
+<link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+<link href="./VoC — Topic Constellation · Raider 1b_files/css2" rel="stylesheet">
+<style>
+/* VoC · TOPIC CONSTELLATION · Raider 1b (3d-force-graph)
+   Nodes = Topics · Colour = Sentiment · Edges = co-mention
+   Click L1 → warp into L2. Parallel to the 2D Observatory baseline.
+   Palette: DESIGN_MESH_palette.md — charcoal chrome, sentiment ramp
+   mapped to palette hues (neg #D0334E · neu #6684C2 · pos #45B08F).
+   1b: star-like nodes — additive white-hot core + tinted corona;
+   hairline links whose brightness (not width) encodes co-mention. */
+:root{
+  --void:      #1A1A1C;
+  --void-2:    #1E1E1E;
+  --panel:     rgba(30,30,30,0.72);
+  --panel-brd: rgba(255,255,255,0.08);
+  --star:      #E1DEDE;
+  --star-2:    #B0AEB0;
+  --muted:     #5A595B;
+  --faint:     #3B3A3C;
+  --neg: #D0334E;
+  --neu: #6684C2;
+  --pos: #45B08F;
+  --mono: 'JetBrains Mono','SF Mono',ui-monospace,monospace;
+  --serif:'Newsreader','Lyon Text',Georgia,serif;
+  --sans: -apple-system,BlinkMacSystemFont,'SF Pro Display','Inter',system-ui,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body{background:var(--void);color:var(--star);font-family:var(--sans);
+     font-size:14px;-webkit-font-smoothing:antialiased;letter-spacing:-0.005em;}
+
+#stage{position:fixed;inset:0;}
+#stage canvas{display:block;}
+
+.vignette{position:fixed;inset:0;pointer-events:none;z-index:2;
+  background:
+    radial-gradient(120% 90% at 30% 20%, rgba(69,176,143,0.05), transparent 45%),
+    radial-gradient(120% 90% at 78% 82%, rgba(208,51,78,0.06), transparent 48%),
+    radial-gradient(140% 120% at 50% 50%, transparent 55%, rgba(0,0,0,0.55) 100%);}
+
+.topbar{position:fixed;top:0;left:0;right:0;z-index:10;
+  display:flex;align-items:center;gap:16px;padding:18px 26px;
+  background:linear-gradient(180deg, rgba(26,26,28,0.82), rgba(26,26,28,0));
+  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);}
+.brand{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:500;letter-spacing:-0.01em;}
+.brand .dot{width:7px;height:7px;border-radius:50%;background:var(--star);
+  box-shadow:0 0 10px var(--star),0 0 22px rgba(225,222,222,0.6);}
+.brand small{color:var(--muted);font-weight:400;}
+.brand small .ai{color:rgba(208,51,78,0.55);font-weight:500;}
+.crumbs{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--muted);
+  font-family:var(--mono);margin-left:6px;}
+.crumbs .c-link{color:var(--star-2);cursor:pointer;transition:color .15s;}
+.crumbs .c-link:hover{color:var(--star);}
+.crumbs .sep{color:var(--faint);}
+.spacer{flex:1;}
+
+.chip{display:inline-flex;align-items:center;gap:7px;font-size:11px;color:var(--star-2);
+  background:var(--panel);border:1px solid var(--panel-brd);border-radius:999px;
+  padding:6px 12px;font-family:var(--mono);letter-spacing:0.01em;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);}
+.chip .pulse{width:6px;height:6px;border-radius:50%;background:var(--pos);
+  box-shadow:0 0 8px var(--pos);animation:breathe 2.4s ease-in-out infinite;}
+@keyframes breathe{0%,100%{opacity:.55;}50%{opacity:1;}}
+@media (prefers-reduced-motion: reduce){.chip .pulse{animation:none;}}
+
+.btn{font-size:12px;color:var(--star);background:var(--panel);
+  border:1px solid var(--panel-brd);border-radius:8px;padding:7px 13px;cursor:pointer;
+  font-family:inherit;transition:border-color .15s,background .15s;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);}
+.btn:hover{border-color:rgba(255,255,255,0.22);background:rgba(42,42,44,0.8);}
+.btn.ghost{background:transparent;}
+
+.legend{position:fixed;left:26px;bottom:26px;z-index:10;width:236px;
+  background:var(--panel);border:1px solid var(--panel-brd);border-radius:14px;
+  padding:16px 18px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);}
+.legend h4{font-size:9.5px;font-weight:600;letter-spacing:0.11em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:11px;}
+.grad{height:8px;border-radius:4px;margin-bottom:6px;
+  background:linear-gradient(90deg,var(--neg),var(--neu),var(--pos));
+  box-shadow:0 0 14px rgba(69,176,143,0.15),0 0 14px rgba(208,51,78,0.15);}
+.grad-lbls{display:flex;justify-content:space-between;font-size:9.5px;color:var(--muted);
+  font-family:var(--mono);margin-bottom:16px;}
+.leg-row{display:flex;align-items:center;gap:10px;font-size:11px;color:var(--star-2);margin-bottom:9px;}
+.leg-row:last-child{margin-bottom:0;}
+.leg-dots{display:flex;align-items:baseline;gap:6px;width:64px;}
+.leg-dots i{border-radius:50%;background:var(--star-2);display:inline-block;opacity:.85;}
+.leg-edge{width:40px;height:0;border-top:1px solid var(--star-2);opacity:.25;}
+.leg-edge.thick{border-top-width:1px;opacity:.95;}
+
+.hint{position:fixed;right:26px;bottom:26px;z-index:10;font-size:11px;color:var(--muted);
+  font-family:var(--mono);text-align:right;line-height:1.7;pointer-events:none;}
+.hint kbd{background:var(--panel);border:1px solid var(--panel-brd);border-radius:5px;
+  padding:1px 6px;color:var(--star-2);font-family:var(--mono);font-size:10px;}
+
+.tip{position:fixed;z-index:20;pointer-events:none;opacity:0;transform:translateY(4px);
+  transition:opacity .12s ease,transform .12s ease;max-width:288px;
+  background:rgba(24,24,26,0.94);border:1px solid var(--panel-brd);border-radius:12px;
+  padding:14px 16px;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  box-shadow:0 18px 50px rgba(0,0,0,0.55);}
+.tip.show{opacity:1;transform:none;}
+.tip .t-name{font-family:var(--serif);font-size:17px;font-weight:500;letter-spacing:-0.01em;margin-bottom:2px;}
+.tip .t-meta{font-size:11px;color:var(--muted);font-family:var(--mono);margin-bottom:11px;}
+.tip .t-bar{height:6px;border-radius:3px;overflow:hidden;display:flex;margin-bottom:8px;background:#2A2A2C;}
+.tip .t-bar i{height:100%;display:block;}
+.tip .t-legend{display:flex;justify-content:space-between;font-size:10.5px;color:var(--star-2);margin-bottom:12px;}
+.tip .t-legend b{font-family:var(--mono);font-weight:500;}
+.tip .t-stat{display:flex;justify-content:space-between;font-size:11.5px;color:var(--star-2);padding:3px 0;}
+.tip .t-stat .v{font-family:var(--mono);color:var(--star);}
+.tip .t-trend{margin-top:8px;font-size:11px;color:var(--muted);}
+.tip .t-cta{margin-top:11px;font-size:10.5px;color:var(--star-2);font-family:var(--mono);
+  border-top:1px solid var(--panel-brd);padding-top:9px;}
+
+.focus-card{position:fixed;top:74px;left:26px;z-index:10;width:262px;
+  background:var(--panel);border:1px solid var(--panel-brd);border-radius:16px;
+  padding:20px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  opacity:0;transform:translateX(-10px);pointer-events:none;transition:opacity .3s,transform .3s;}
+.focus-card.show{opacity:1;transform:none;pointer-events:auto;}
+.focus-card .fc-eyebrow{font-size:9.5px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
+.focus-card h2{font-family:var(--serif);font-size:25px;font-weight:500;line-height:1.1;letter-spacing:-0.02em;margin-bottom:10px;}
+.focus-card .fc-stats{display:flex;gap:18px;margin:14px 0 4px;}
+.focus-card .fc-stat .val{font-family:var(--serif);font-size:26px;font-weight:400;line-height:1;}
+.focus-card .fc-stat .lbl{font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-top:4px;}
+.focus-card .fc-note{font-size:11.5px;color:var(--star-2);line-height:1.6;margin-top:14px;
+  border-top:1px solid var(--panel-brd);padding-top:12px;}
+
+.tableview{position:fixed;inset:0;z-index:40;background:rgba(14,14,16,0.86);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  display:none;align-items:flex-start;justify-content:center;padding:64px 24px;overflow:auto;}
+.tableview.show{display:flex;}
+.tv-inner{width:100%;max-width:880px;background:var(--void-2);border:1px solid var(--panel-brd);
+  border-radius:16px;padding:28px 30px;}
+.tv-inner h3{font-family:var(--serif);font-size:24px;font-weight:500;margin-bottom:4px;}
+.tv-inner p{font-size:12px;color:var(--muted);margin-bottom:20px;}
+.tv-close{float:right;}
+table{width:100%;border-collapse:collapse;font-size:12.5px;}
+th{text-align:left;font-size:9.5px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;
+  color:var(--muted);padding:9px 12px;border-bottom:1px solid var(--panel-brd);}
+td{padding:11px 12px;border-bottom:1px solid rgba(255,255,255,0.05);color:var(--star-2);}
+td .tn{color:var(--star);font-weight:500;}
+td .sdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:middle;}
+.num{font-family:var(--mono);text-align:right;}
+.up{color:var(--neg);}.down{color:var(--pos);}.flat{color:var(--muted);}
+
+@media (max-width:720px){.legend,.hint{display:none;}}
+</style>
+<style type="text/css">.graph-info-msg {
+  top: 50%;
+  width: 100%;
+  text-align: center;
+  color: lavender;
+  opacity: 0.7;
+  font-size: 22px;
+  position: absolute;
+  font-family: Sans-serif;
+}
+
+.scene-container .clickable {
+  cursor: pointer;
+}
+
+.scene-container .grabbable {
+  cursor: move;
+  cursor: grab;
+  cursor: -moz-grab;
+  cursor: -webkit-grab;
+}
+
+.scene-container .grabbable:active {
+  cursor: grabbing;
+  cursor: -moz-grabbing;
+  cursor: -webkit-grabbing;
+}</style><style type="text/css">.scene-nav-info {
+  bottom: 5px;
+  width: 100%;
+  text-align: center;
+  color: slategrey;
+  opacity: 0.7;
+  font-size: 10px;
+}
+
+.scene-tooltip {
+  top: 0;
+  color: lavender;
+  font-size: 15px;
+}
+
+.scene-nav-info, .scene-tooltip {
+  position: absolute;
+  font-family: sans-serif;
+  pointer-events: none;
+  user-select: none;
+}
+
+.scene-container canvas:focus {
+  outline: none;
+}</style></head>
+<body>
+
+<div id="stage" style="cursor: grab;"><div style="position: relative;"><div><div class="scene-container" style="position: relative; width: 1920px; height: 953px;"><div class="scene-nav-info" style="display: none;">Left-click: rotate, Mouse-wheel/middle-click: zoom, Right-click: pan</div><div class="scene-tooltip" style="top: 482px; left: 1052px; transform: translate(-54.7917%, 21px);"></div><canvas data-engine="three.js r160" width="1920" height="953" style="display: block; touch-action: none; width: 1920px; height: 953px;" class="clickable"></canvas></div></div><div class="graph-info-msg"></div></div></div>
+<div class="vignette"></div>
+
+<div class="topbar">
+  <div class="brand"><span class="dot"></span> VoC <small>· Designed by Layla, Inspired by R<span class="ai">AI</span>DER</small></div>
+  <div class="crumbs" id="crumbs">
+    <span class="c-link" onclick="resetView()">Galaxy</span>
+  </div>
+  <div class="spacer"></div>
+  <div class="chip"><span class="pulse"></span> 48,642 reviews · 8 topics</div>
+  <button class="btn ghost" onclick="toggleTable()">Table view</button>
+  <button class="btn" onclick="resetView()">Reset view</button>
+</div>
+
+<div class="legend">
+  <h4>Net sentiment</h4>
+  <div class="grad"></div>
+  <div class="grad-lbls"><span>Negative</span><span>Mixed</span><span>Positive</span></div>
+  <h4>Reading the map</h4>
+  <div class="leg-row">
+    <span class="leg-dots"><i style="width:7px;height:7px;"></i><i style="width:12px;height:12px;"></i><i style="width:18px;height:18px;"></i></span>
+    star size = review volume
+  </div>
+  <div class="leg-row"><span class="leg-dots"><span class="leg-edge"></span></span> faint link = few co-mentions</div>
+  <div class="leg-row"><span class="leg-dots"><span class="leg-edge thick"></span></span> bright link = often co-mentioned</div>
+</div>
+
+<div class="focus-card" id="focus-card"></div>
+
+<div class="hint">
+  <div><kbd>drag</kbd> orbit &nbsp; <kbd>scroll</kbd> zoom</div>
+  <div><kbd>click</kbd> a star to warp in &nbsp; <kbd>esc</kbd> back</div>
+</div>
+
+<div class="tip" id="tip" style="left: 38px; top: 90px;"><div class="t-name">Product Features</div>
+      <div class="t-meta">11,674 reviews · 24% of all</div>
+      <div class="t-bar"><i style="width:34%;background:rgba(208,51,78,1)"></i><i style="width:66%;background:rgba(69,176,143,1)"></i></div>
+      <div class="t-legend"><span>▼ Negative <b>34%</b></span><span><b>66%</b> Positive ▲</span></div>
+      <div class="t-stat"><span>Sub-topics (L2)</span><span class="v">8</span></div>
+      <div class="t-stat"><span>Net sentiment</span><span class="v">+31</span></div>
+      <div class="t-trend">Improving · 3 sub-topics easing</div>
+      <div class="t-cta">Click to warp into 8 sub-topics →</div></div>
+
+<div class="tableview" id="tableview">
+  <div class="tv-inner">
+    <button class="btn tv-close" onclick="toggleTable()">Close ✕</button>
+    <h3 id="tv-title">Topic hierarchy</h3>
+    <p id="tv-sub">Same data as the constellation, as a screen-reader-friendly table.</p>
+    <table><thead id="tv-head"></thead><tbody id="tv-body"></tbody></table>
+  </div>
+</div>
+
+<script src="./VoC — Topic Constellation · Raider 1b_files/three.min.js.下载"></script>
+<script src="./VoC — Topic Constellation · Raider 1b_files/three-spritetext.min.js.下载"></script>
+<script src="./VoC — Topic Constellation · Raider 1b_files/3d-force-graph.min.js.下载"></script>
+<script>
+/* ══════════════════════════════════════════════════════════════
+   DATA — same L1/L2 + co-mention model as Observatory baseline
+   ══════════════════════════════════════════════════════════════ */
+const TOPICS = {
+  'Product Color':{ pct:16, count:7782, l2:[
+    {name:'Discoloring',pct:5,neg:24,pos:2,trend:'up'},{name:'Yellowing',pct:4,neg:20,pos:1,trend:'up'},
+    {name:'Mismatching',pct:4,neg:18,pos:1,trend:'flat'},{name:'Visual Appeal',pct:3,neg:4,pos:26,trend:'down'},
+    {name:'Aesthetic',pct:3,neg:3,pos:22,trend:'down'},{name:'Matching',pct:2,neg:14,pos:6,trend:'flat'},
+    {name:'Range / Variety',pct:2,neg:6,pos:10,trend:'flat'},{name:'Pattern',pct:2,neg:5,pos:12,trend:'down'},
+    {name:'Graphic',pct:1,neg:4,pos:10,trend:'flat'},{name:'Textures / Styles',pct:1,neg:3,pos:8,trend:'flat'} ]},
+  'Product Expectations':{ pct:38, count:18484, l2:[
+    {name:'Durability',pct:14,neg:34,pos:12,trend:'up'},{name:'Quality',pct:12,neg:28,pos:16,trend:'flat'},
+    {name:'Performance',pct:9,neg:14,pos:42,trend:'down'},{name:'Comfort',pct:9,neg:10,pos:44,trend:'down'},
+    {name:'Breathability',pct:7,neg:20,pos:22,trend:'flat'},{name:'Craftsmanship',pct:6,neg:30,pos:8,trend:'up'},
+    {name:'Not as Described',pct:5,neg:42,pos:1,trend:'up'},{name:'Innovation',pct:3,neg:6,pos:20,trend:'down'},
+    {name:'Cushioning',pct:3,neg:8,pos:28,trend:'down'},{name:'Satisfaction',pct:2,neg:4,pos:18,trend:'down'},
+    {name:'Benefit / Finishes',pct:2,neg:6,pos:14,trend:'flat'} ]},
+  'Product Features':{ pct:24, count:11674, l2:[
+    {name:'Functionality',pct:11,neg:16,pos:48,trend:'down'},{name:'Material',pct:9,neg:26,pos:14,trend:'flat'},
+    {name:'Performance',pct:8,neg:12,pos:42,trend:'down'},{name:'Technology',pct:5,neg:8,pos:36,trend:'down'},
+    {name:'User Experience',pct:4,neg:14,pos:28,trend:'flat'},{name:'Reliability',pct:4,neg:18,pos:20,trend:'flat'},
+    {name:'Durability',pct:3,neg:22,pos:12,trend:'up'},{name:'Innovation',pct:2,neg:6,pos:18,trend:'down'} ]},
+  'Product Quality / Defective':{ pct:32, count:15565, l2:[
+    {name:'Broken / Damaged',pct:12,neg:54,pos:1,trend:'up'},{name:'Seam Tear',pct:10,neg:48,pos:1,trend:'up'},
+    {name:'Delamination / Sep.',pct:9,neg:44,pos:1,trend:'flat'},{name:'Pilling / Fiber Shed',pct:8,neg:40,pos:2,trend:'up'},
+    {name:'Glue / Cement',pct:6,neg:38,pos:1,trend:'flat'},{name:'Peeling',pct:5,neg:46,pos:1,trend:'up'},
+    {name:'Mold / Bloom',pct:5,neg:50,pos:1,trend:'flat'},{name:'Stain / Dirty',pct:4,neg:36,pos:1,trend:'down'},
+    {name:'Odor / Chemical',pct:4,neg:42,pos:1,trend:'flat'},{name:'Scratch / Scuff',pct:3,neg:28,pos:1,trend:'down'},
+    {name:'Loose Thread / Yarn',pct:3,neg:32,pos:1,trend:'flat'},{name:'Color Migration',pct:3,neg:30,pos:1,trend:'up'},
+    {name:'Shrink / Preshrunk',pct:2,neg:26,pos:2,trend:'flat'},{name:'Warmth Issues',pct:2,neg:22,pos:4,trend:'flat'},
+    {name:'Feather Peeking Out',pct:1,neg:34,pos:1,trend:'flat'} ]},
+  'Product Size / Fit':{ pct:46, count:22375, l2:[
+    {name:'Too Small',pct:16,neg:34,pos:4,trend:'up'},{name:'Too Big',pct:14,neg:30,pos:5,trend:'up'},
+    {name:'Fit (General)',pct:13,neg:16,pos:32,trend:'flat'},{name:'Accuracy',pct:10,neg:38,pos:2,trend:'up'},
+    {name:'Narrow',pct:8,neg:24,pos:5,trend:'flat'},{name:'Comfort',pct:8,neg:12,pos:42,trend:'down'},
+    {name:'Tight',pct:6,neg:26,pos:4,trend:'flat'},{name:'Loose / Roomy',pct:5,neg:18,pos:7,trend:'flat'},
+    {name:'Fit Changed',pct:5,neg:30,pos:2,trend:'up'},{name:'Wearability',pct:3,neg:9,pos:22,trend:'down'},
+    {name:'Hurting',pct:3,neg:40,pos:1,trend:'flat'},{name:'Twist',pct:2,neg:22,pos:2,trend:'flat'} ]},
+  'Shipping':{ pct:14, count:6810, l2:[
+    {name:'Speed & Efficiency',pct:6,neg:20,pos:4,trend:'down'},{name:'Reliability & Depend.',pct:4,neg:16,pos:3,trend:'flat'},
+    {name:'Transparency & Tracking',pct:3,neg:14,pos:2,trend:'flat'},{name:'Care & Handling',pct:3,neg:18,pos:1,trend:'up'},
+    {name:'Convenience & Access.',pct:2,neg:8,pos:6,trend:'flat'},{name:'Value & Cost',pct:2,neg:10,pos:2,trend:'flat'},
+    {name:'Support & Assurance',pct:1,neg:6,pos:4,trend:'down'},{name:'Environmental Resp.',pct:1,neg:4,pos:6,trend:'down'},
+    {name:'Customer Experience',pct:1,neg:8,pos:4,trend:'flat'} ]},
+  'Customer Service':{ pct:10, count:4864, l2:[
+    {name:'Responsiveness & Avail.',pct:4,neg:14,pos:8,trend:'down'},{name:'Helpfulness & Expertise',pct:3,neg:10,pos:14,trend:'down'},
+    {name:'Problem Resolution',pct:3,neg:16,pos:6,trend:'flat'},{name:'Care & Empathy',pct:2,neg:8,pos:12,trend:'down'},
+    {name:'Communication & Clarity',pct:2,neg:9,pos:8,trend:'flat'},{name:'Reliability & Trust',pct:1,neg:7,pos:10,trend:'down'},
+    {name:'Satisfaction & Loyalty',pct:1,neg:5,pos:12,trend:'down'},{name:'Accessibility & Conv.',pct:1,neg:6,pos:8,trend:'flat'},
+    {name:'Professionalism',pct:1,neg:4,pos:10,trend:'down'} ]},
+  'Price / Promotion':{ pct:8, count:3891, l2:[
+    {name:'Value & Investment',pct:4,neg:10,pos:22,trend:'flat'},{name:'Affordability & Access.',pct:2,neg:8,pos:14,trend:'down'},
+    {name:'Savings & Deals',pct:2,neg:6,pos:18,trend:'flat'},{name:'Quality-to-Price',pct:2,neg:12,pos:16,trend:'flat'},
+    {name:'Transparency & Trust',pct:1,neg:8,pos:10,trend:'down'},{name:'Promotional Excitement',pct:1,neg:4,pos:12,trend:'flat'},
+    {name:'Comparison & Competitive',pct:1,neg:10,pos:6,trend:'up'},{name:'Exclusivity & Urgency',pct:1,neg:5,pos:8,trend:'flat'},
+    {name:'Loyalty & Rewards',pct:1,neg:3,pos:14,trend:'down'} ]}
+};
+
+const COOCCUR = [
+  ['Product Size / Fit','Product Expectations',0.92],
+  ['Product Size / Fit','Product Quality / Defective',0.70],
+  ['Product Size / Fit','Product Features',0.55],
+  ['Product Quality / Defective','Product Expectations',0.85],
+  ['Product Quality / Defective','Product Features',0.60],
+  ['Product Quality / Defective','Product Color',0.66],
+  ['Product Features','Product Expectations',0.76],
+  ['Product Color','Product Expectations',0.42],
+  ['Product Color','Product Features',0.46],
+  ['Shipping','Customer Service',0.80],
+  ['Shipping','Product Quality / Defective',0.36],
+  ['Price / Promotion','Product Expectations',0.56],
+  ['Price / Promotion','Customer Service',0.30],
+  ['Customer Service','Product Quality / Defective',0.40],
+  ['Price / Promotion','Product Quality / Defective',0.30],
+];
+
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const names = Object.keys(TOPICS);
+const counts = names.map(n => TOPICS[n].count);
+const maxC = Math.max(...counts), minC = Math.min(...counts);
+
+/* sentiment ramp from DESIGN_MESH palette: 3D red · industrial blue · UX mint */
+const NEG=[208,51,78], NEU=[102,132,194], POS=[69,176,143];
+function lerp(a,b,t){ return a.map((v,i)=>Math.round(v+(b[i]-v)*t)); }
+function sentColor(s){
+  return s<0 ? lerp(NEU,NEG,Math.min(1,-s*1.1)) : lerp(NEU,POS,Math.min(1,s*1.1));
+}
+const rgb=(c,a=1)=>`rgba(${c[0]},${c[1]},${c[2]},${a})`;
+const hex=c=>'#'+[c[0],c[1],c[2]].map(v=>v.toString(16).padStart(2,'0')).join('');
+
+function sentimentOf(t){
+  let neg=0,pos=0; t.l2.forEach(x=>{neg+=x.neg*x.pct; pos+=x.pos*x.pct;});
+  const tot=neg+pos; return tot? (pos-neg)/tot : 0;
+}
+function sentimentOfL2(x){ const tot=x.neg+x.pos; return tot? (x.pos-x.neg)/tot : 0; }
+function trendScore(t){ let s=0; t.l2.forEach(x=>{ s+= x.trend==='up'?-1 : x.trend==='down'?1 : 0; }); return s; }
+function shortName(n){ return n.replace('Product ','').replace(' / Defective',' / Defect'); }
+function nodeVal(count){
+  const t=(Math.sqrt(count)-Math.sqrt(minC))/(Math.sqrt(maxC)-Math.sqrt(minC)||1);
+  return 8 + t*28;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   GRAPH BUILDERS
+   ══════════════════════════════════════════════════════════════ */
+let mode='galaxy', focusId=null;
+
+function buildGalaxy(){
+  const nodes = names.map(n=>{
+    const t=TOPICS[n], s=sentimentOf(t), ts=trendScore(t);
+    return {
+      id:n, kind:'l1', label:shortName(n), full:n,
+      count:t.count, pct:t.pct, sent:s, color:sentColor(s),
+      val:nodeVal(t.count), trend:ts, worsening:ts<0
+    };
+  });
+  const links = COOCCUR.map(([a,b,w])=>({
+    source:a, target:b, w,
+    co: Math.round(Math.min(TOPICS[a].count, TOPICS[b].count)*w*0.16)
+  }));
+  return { nodes, links };
+}
+
+function buildFocus(id){
+  const t=TOPICS[id], s=sentimentOf(t);
+  const parent={
+    id, kind:'l1', label:shortName(id), full:id,
+    count:t.count, pct:t.pct, sent:s, color:sentColor(s),
+    val:Math.min(14, nodeVal(t.count)*0.45), trend:trendScore(t), worsening:trendScore(t)<0, fx:0, fy:0, fz:0
+  };
+  const kids=t.l2.map(x=>{
+    const ls=sentimentOfL2(x);
+    return {
+      id:id+'/'+x.name, kind:'l2', label:x.name, full:x.name, parentId:id,
+      pct:x.pct, neg:x.neg, pos:x.pos, sent:ls, color:sentColor(ls),
+      val:2.2+x.pct*0.55, trend:x.trend, worsening:x.trend==='up'
+    };
+  });
+  const links=kids.map(k=>({
+    source:id, target:k.id, w:0.3+k.pct*0.05,
+    co:Math.round(t.count*(k.pct/100))
+  }));
+  return { nodes:[parent, ...kids], links };
+}
+
+/* ══════════════════════════════════════════════════════════════
+   3D GRAPH
+   ══════════════════════════════════════════════════════════════ */
+const tip=document.getElementById('tip');
+const stage=document.getElementById('stage');
+let hover=null;
+let autoRotateEnabled=!reduceMotion;
+
+/* star sprite texture — white-hot centre falling off through the
+   sentiment colour (additive). Cached per colour. */
+const starTexCache = new Map();
+function starTexture(col){
+  const key = col.join(',');
+  if (starTexCache.has(key)) return starTexCache.get(key);
+  const size = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  const c2d = canvas.getContext('2d');
+  const g = c2d.createRadialGradient(size/2, size/2, 0, size/2, size/2, size/2);
+  const hot = col.map(v => Math.min(255, v + 110));
+  g.addColorStop(0.00, 'rgba(255,255,255,0.95)');
+  g.addColorStop(0.05, rgb(hot, 0.95));
+  g.addColorStop(0.14, rgb(col, 0.85));
+  g.addColorStop(0.32, rgb(col, 0.38));
+  g.addColorStop(0.60, rgb(col, 0.10));
+  g.addColorStop(1.00, rgb(col, 0));
+  c2d.fillStyle = g;
+  c2d.fillRect(0, 0, size, size);
+  const tex = new THREE.CanvasTexture(canvas);
+  starTexCache.set(key, tex);
+  return tex;
+}
+
+const Graph = ForceGraph3D({ controlType: 'orbit', rendererConfig: { antialias: true, alpha: true } })(stage)
+  .backgroundColor('#1A1A1C')
+  .showNavInfo(false)
+  .nodeLabel(() => null)
+  .nodeThreeObject(node => {
+    const group = new THREE.Group();
+    const r = Math.cbrt(node.val) * (node.kind === 'l2' ? 1.35 : 2.0);
+
+    // one additive sprite: tiny hot core, wide soft corona
+    const star = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: starTexture(node.color),
+      blending: THREE.AdditiveBlending,
+      transparent: true,
+      depthWrite: false
+    }));
+    star.scale.set(r * 5, r * 5, 1);
+    group.add(star);
+
+    const label = new SpriteText(node.kind === 'l1' ? `${node.label}  ${node.pct}%` : node.label);
+    label.color = '#E1DEDE';
+    label.fontFace = node.kind === 'l1' ? 'Newsreader, Georgia, serif' : 'system-ui, sans-serif';
+    label.fontWeight = '500';
+    label.textHeight = node.kind === 'l1' ? (mode === 'focus' ? 2.6 : 4.2) : 1.8;
+    label.backgroundColor = 'rgba(26,26,28,0.4)';
+    label.padding = 1;
+    label.borderRadius = 2;
+    label.position.y = r * 1.2 + (node.kind === 'l1' ? 4 : 2.6);
+    group.add(label);
+
+    return group;
+  })
+  .linkWidth(0)            /* 0 → 1px hairline THREE.Line */
+  .linkOpacity(0.55)
+  .linkColor(l => {
+    // brightness, not width, encodes co-mention strength
+    const src = (typeof l.source === 'object' && l.source.color) ? l.source.color : NEU;
+    return hex(lerp([26,26,28], src, 0.25 + l.w * 0.75));
+  })
+  .linkDirectionalParticles(l => l.w >= 0.5 && !reduceMotion ? 2 : 0)
+  .linkDirectionalParticleWidth(0.5)
+  .linkDirectionalParticleSpeed(0.004)
+  .onNodeHover((node, prev) => {
+    hover = node || null;
+    stage.style.cursor = node ? 'pointer' : 'grab';
+    if (node) showTip(node); else tip.classList.remove('show');
+  })
+  .onNodeClick(node => {
+    if (node && node.kind === 'l1' && mode === 'galaxy') enterFocus(node.id);
+  })
+  .onBackgroundClick(() => tip.classList.remove('show'));
+
+function applyForces(forMode){
+  if (forMode === 'focus') {
+    Graph.d3Force('charge').strength(-48);
+    Graph.d3Force('link').distance(l => 28 - l.w * 8).strength(0.85);
+    Graph.d3Force('center').strength(0.35);
+  } else {
+    Graph.d3Force('charge').strength(-180);
+    Graph.d3Force('link').distance(l => 90 - l.w * 35).strength(l => 0.2 + l.w * 0.55);
+    Graph.d3Force('center').strength(0.08);
+  }
+}
+applyForces('galaxy');
+
+/* faint VoC anchor — decorative, not a data node */
+(function addVocAnchor(){
+  const canvas = document.createElement('canvas');
+  canvas.width = 256; canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = 'rgba(225,222,222,0.22)';
+  ctx.font = '600 64px Newsreader, Georgia, serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('VoC', 128, 64);
+  const tex = new THREE.CanvasTexture(canvas);
+  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0.35, depthWrite: false });
+  const sprite = new THREE.Sprite(mat);
+  sprite.scale.set(40, 20, 1);
+  sprite.position.set(0, 0, 0);
+  Graph.scene().add(sprite);
+})();
+
+/* sparse starfield */
+(function addStarfield(){
+  const n = 400;
+  const positions = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    const r = 280 + Math.random() * 520;
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos(2 * Math.random() - 1);
+    positions[i*3]   = r * Math.sin(phi) * Math.cos(theta);
+    positions[i*3+1] = r * Math.sin(phi) * Math.sin(theta);
+    positions[i*3+2] = r * Math.cos(phi);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({
+    color: 0xE1DEDE, size: 1.1, transparent: true, opacity: 0.4, sizeWrite: false
+  }));
+  Graph.scene().add(pts);
+})();
+
+function setAutoRotate(on){
+  autoRotateEnabled = on && !reduceMotion;
+  const controls = Graph.controls();
+  if (controls) {
+    controls.autoRotate = autoRotateEnabled;
+    controls.autoRotateSpeed = 0.35;
+  }
+}
+
+let userMoved = false;
+function pauseRotateOnInteract(){
+  const controls = Graph.controls();
+  if (!controls) return;
+  const stop = () => { controls.autoRotate = false; userMoved = true; };
+  const maybeResume = () => {
+    if (autoRotateEnabled) setTimeout(() => { if (autoRotateEnabled) controls.autoRotate = true; }, 1800);
+  };
+  controls.addEventListener('start', stop);
+  controls.addEventListener('end', maybeResume);
+}
+
+/* cluster bounding radius incl. star glow (sprite half-extent ≈ r*2.5) */
+function clusterRadius(){
+  const nodes = Graph.graphData().nodes;
+  let R = 0;
+  for (const n of nodes) {
+    const r = Math.cbrt(n.val) * (n.kind === 'l2' ? 1.35 : 2.0);
+    R = Math.max(R, Math.hypot(n.x || 0, n.y || 0, n.z || 0) + r * 2.6);
+  }
+  return R || 100;
+}
+
+/* adaptive fit: place camera so the cluster spans FILL of the limiting
+   viewport axis, derived from camera FOV + aspect (not magic numbers) */
+function fitCamera(transitionMs){
+  const cam = Graph.camera();
+  const R = clusterRadius();
+  const fill = mode === 'focus' ? 0.68 : 0.74;
+  const tanV = Math.tan(cam.fov * Math.PI / 360);
+  const tanH = tanV * cam.aspect;
+  const d = Math.max(R / (fill * tanV), R / (fill * tanH), R * 1.4);
+  Graph.cameraPosition(
+    { x: 0, y: d * 0.1, z: d },
+    { x: 0, y: 0, z: 0 },
+    reduceMotion ? 0 : (transitionMs ?? 700)
+  );
+}
+
+function loadGraph(data){
+  applyForces(mode);
+  Graph.graphData(data);
+  userMoved = false;
+  const ms = reduceMotion ? 60 : (mode === 'focus' ? 550 : 850);
+  setTimeout(() => fitCamera(), ms);
+  // layout keeps relaxing after the first fit — refit once it settles,
+  // unless the user has already taken the camera
+  setTimeout(() => { if (!userMoved) fitCamera(500); }, 2600);
+}
+
+function showTip(n){
+  let html;
+  if (n.kind === 'l1') {
+    const t = TOPICS[n.full];
+    const neg = t.l2.reduce((a,b)=>a+b.neg*b.pct,0), pos = t.l2.reduce((a,b)=>a+b.pos*b.pct,0);
+    const tot = neg+pos, np = Math.round(neg/tot*100), pp = 100-np;
+    const tr = n.trend<0?`Trending worse · ${-n.trend} sub-topics rising`
+             : n.trend>0?`Improving · ${n.trend} sub-topics easing`:'Stable mix';
+    html = `<div class="t-name">${n.full}</div>
+      <div class="t-meta">${n.count.toLocaleString()} reviews · ${n.pct}% of all</div>
+      <div class="t-bar"><i style="width:${np}%;background:${rgb(NEG)}"></i><i style="width:${pp}%;background:${rgb(POS)}"></i></div>
+      <div class="t-legend"><span>▼ Negative <b>${np}%</b></span><span><b>${pp}%</b> Positive ▲</span></div>
+      <div class="t-stat"><span>Sub-topics (L2)</span><span class="v">${t.l2.length}</span></div>
+      <div class="t-stat"><span>Net sentiment</span><span class="v">${n.sent>=0?'+':''}${(n.sent*100).toFixed(0)}</span></div>
+      <div class="t-trend">${n.worsening?'⚠︎ ':''}${tr}</div>
+      ${mode==='galaxy'?`<div class="t-cta">Click to warp into ${t.l2.length} sub-topics →</div>`:''}`;
+  } else {
+    const tr = n.trend==='up'?'Worsening':n.trend==='down'?'Improving':'Flat';
+    html = `<div class="t-name">${n.full}</div>
+      <div class="t-meta">${shortName(n.parentId)} · ${n.pct}% of reviews</div>
+      <div class="t-bar"><i style="width:${Math.round(n.neg/(n.neg+n.pos)*100)}%;background:${rgb(NEG)}"></i><i style="width:${Math.round(n.pos/(n.neg+n.pos)*100)}%;background:${rgb(POS)}"></i></div>
+      <div class="t-legend"><span>▼ Neg <b>${n.neg}</b></span><span><b>${n.pos}</b> Pos ▲</span></div>
+      <div class="t-trend">${n.worsening?'⚠︎ ':''}Trend: ${tr}</div>`;
+  }
+  tip.innerHTML = html;
+  tip.classList.add('show');
+  const pad = 18;
+  tip.style.left = Math.min(window.innerWidth - 300, pad + 20) + 'px';
+  tip.style.top = '90px';
+}
+
+function enterFocus(id){
+  mode = 'focus'; focusId = id;
+  loadGraph(buildFocus(id));
+  const t = TOPICS[id], s = sentimentOf(t);
+  const neg = t.l2.reduce((a,b)=>a+b.neg*b.pct,0), pos = t.l2.reduce((a,b)=>a+b.pos*b.pct,0);
+  const np = Math.round(neg/(neg+pos)*100);
+  const worse = t.l2.filter(x=>x.trend==='up').length;
+  const better = t.l2.filter(x=>x.trend==='down').length;
+  const fc = document.getElementById('focus-card');
+  fc.innerHTML = `<div class="fc-eyebrow">Topic · Level 1</div>
+    <h2>${id}</h2>
+    <div class="fc-stats">
+      <div class="fc-stat"><div class="val">${(t.count/1000).toFixed(1)}K</div><div class="lbl">reviews</div></div>
+      <div class="fc-stat"><div class="val" style="color:${rgb(sentColor(s))}">${np}%</div><div class="lbl">negative</div></div>
+      <div class="fc-stat"><div class="val">${t.l2.length}</div><div class="lbl">sub-topics</div></div>
+    </div>
+    <div class="fc-note">${worse} sub-topics worsening · ${better} improving. Each orbiting star is an L2 driver — size = share of reviews, colour = its sentiment.</div>`;
+  fc.classList.add('show');
+  document.getElementById('crumbs').innerHTML =
+    `<span class="c-link" onclick="resetView()">Galaxy</span><span class="sep">›</span><span>${shortName(id)}</span>`;
+  tip.classList.remove('show');
+}
+
+function resetView(){
+  mode = 'galaxy'; focusId = null;
+  loadGraph(buildGalaxy());
+  document.getElementById('focus-card').classList.remove('show');
+  document.getElementById('crumbs').innerHTML = `<span class="c-link" onclick="resetView()">Galaxy</span>`;
+  tip.classList.remove('show');
+  setAutoRotate(true);
+}
+
+function toggleTable(){
+  const tv = document.getElementById('tableview');
+  const open = tv.classList.toggle('show');
+  if (!open) return;
+  const head = document.getElementById('tv-head'), body = document.getElementById('tv-body');
+  if (mode === 'galaxy') {
+    document.getElementById('tv-title').textContent = 'Topic constellation — Level 1';
+    document.getElementById('tv-sub').textContent = '8 topics · net sentiment, volume and trend. Same data shown as glowing stars.';
+    head.innerHTML = `<tr><th>Topic</th><th class="num">% of reviews</th><th class="num">Reviews</th><th class="num">Net sentiment</th><th>Trend</th></tr>`;
+    body.innerHTML = names.map(n => {
+      const t = TOPICS[n], s = sentimentOf(t), ts = trendScore(t);
+      return `<tr><td><span class="sdot" style="background:${rgb(sentColor(s))}"></span><span class="tn">${n}</span></td>
+        <td class="num">${t.pct}%</td><td class="num">${t.count.toLocaleString()}</td>
+        <td class="num">${s>=0?'+':''}${(s*100).toFixed(0)}</td>
+        <td class="${ts<0?'up':ts>0?'down':'flat'}">${ts<0?'▲ Worsening':ts>0?'▼ Improving':'– Stable'}</td></tr>`;
+    }).join('');
+  } else {
+    const t = TOPICS[focusId];
+    document.getElementById('tv-title').textContent = focusId + ' — Level 2 drivers';
+    document.getElementById('tv-sub').textContent = `${t.l2.length} sub-topics under ${focusId}.`;
+    head.innerHTML = `<tr><th>Sub-topic</th><th class="num">% reviews</th><th class="num">Neg</th><th class="num">Pos</th><th>Trend</th></tr>`;
+    body.innerHTML = t.l2.map(x => {
+      const s = sentimentOfL2(x);
+      return `<tr><td><span class="sdot" style="background:${rgb(sentColor(s))}"></span><span class="tn">${x.name}</span></td>
+        <td class="num">${x.pct}%</td><td class="num">${x.neg}</td><td class="num">${x.pos}</td>
+        <td class="${x.trend==='up'?'up':x.trend==='down'?'down':'flat'}">${x.trend==='up'?'▲ Worsening':x.trend==='down'?'▼ Improving':'– Flat'}</td></tr>`;
+    }).join('');
+  }
+}
+
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if (document.getElementById('tableview').classList.contains('show')) toggleTable();
+    else resetView();
+  }
+});
+let resizeT;
+addEventListener('resize', () => {
+  Graph.width(window.innerWidth).height(window.innerHeight);
+  clearTimeout(resizeT);
+  resizeT = setTimeout(() => fitCamera(400), 250);
+});
+
+loadGraph(buildGalaxy());
+setAutoRotate(true);
+pauseRotateOnInteract();
+</script>
+
+
+</body></html>
